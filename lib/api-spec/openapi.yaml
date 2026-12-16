@@ -1,0 +1,522 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification for Ahmed Gamal Mohamed's personal portfolio
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: projects
+    description: Portfolio projects operations
+  - name: experiences
+    description: Professional experience timeline operations
+  - name: contact
+    description: Contact form submissions
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List all portfolio projects
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of portfolio projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a new portfolio project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "201":
+          description: Created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /projects/summary:
+    get:
+      operationId: getPortfolioSummary
+      tags: [projects]
+      summary: Get portfolio category counts and totals
+      responses:
+        "200":
+          description: Portfolio summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioSummary"
+
+  /projects/{id}:
+    patch:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update an existing portfolio project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectUpdate"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Delete a portfolio project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Project deleted
+        "404":
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /experiences:
+    get:
+      operationId: listExperiences
+      tags: [experiences]
+      summary: List professional experience timeline items
+      responses:
+        "200":
+          description: List of experiences
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Experience"
+    post:
+      operationId: createExperience
+      tags: [experiences]
+      summary: Add an experience entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExperienceInput"
+      responses:
+        "201":
+          description: Created experience entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experience"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /experiences/{id}:
+    patch:
+      operationId: updateExperience
+      tags: [experiences]
+      summary: Update an experience entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExperienceUpdate"
+      responses:
+        "200":
+          description: Updated experience entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experience"
+        "404":
+          description: Experience entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteExperience
+      tags: [experiences]
+      summary: Delete an experience entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Experience deleted
+        "404":
+          description: Experience entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /contact:
+    get:
+      operationId: listContactMessages
+      tags: [contact]
+      summary: List submitted contact messages
+      responses:
+        "200":
+          description: List of contact messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContactMessage"
+    post:
+      operationId: submitContactMessage
+      tags: [contact]
+      summary: Submit a contact inquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactMessageInput"
+      responses:
+        "201":
+          description: Contact message saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactMessage"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Project:
+      type: object
+      required:
+        - id
+        - name
+        - url
+        - category
+        - description
+        - featured
+        - displayOrder
+        - createdAt
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        url:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        previewImage:
+          type: ["string", "null"]
+        faviconUrl:
+          type: ["string", "null"]
+        featured:
+          type: boolean
+        displayOrder:
+          type: integer
+        createdAt:
+          type: string
+
+    ProjectInput:
+      type: object
+      required:
+        - name
+        - url
+        - category
+      properties:
+        name:
+          type: string
+          minLength: 1
+        url:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        previewImage:
+          type: ["string", "null"]
+        faviconUrl:
+          type: ["string", "null"]
+        featured:
+          type: boolean
+        displayOrder:
+          type: integer
+
+    ProjectUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        url:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        previewImage:
+          type: ["string", "null"]
+        faviconUrl:
+          type: ["string", "null"]
+        featured:
+          type: boolean
+        displayOrder:
+          type: integer
+
+    CategoryCount:
+      type: object
+      required:
+        - category
+        - count
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+
+    PortfolioSummary:
+      type: object
+      required:
+        - totalProjects
+        - featuredCount
+        - categoryCounts
+      properties:
+        totalProjects:
+          type: integer
+        featuredCount:
+          type: integer
+        categoryCounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+
+    Experience:
+      type: object
+      required:
+        - id
+        - role
+        - company
+        - period
+        - summary
+        - highlights
+        - displayOrder
+        - createdAt
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+        company:
+          type: string
+        period:
+          type: string
+        summary:
+          type: string
+        highlights:
+          type: array
+          items:
+            type: string
+        displayOrder:
+          type: integer
+        createdAt:
+          type: string
+
+    ExperienceInput:
+      type: object
+      required:
+        - role
+        - company
+        - period
+        - summary
+      properties:
+        role:
+          type: string
+          minLength: 1
+        company:
+          type: string
+          minLength: 1
+        period:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+        highlights:
+          type: array
+          items:
+            type: string
+        displayOrder:
+          type: integer
+
+    ExperienceUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+          minLength: 1
+        company:
+          type: string
+          minLength: 1
+        period:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+        highlights:
+          type: array
+          items:
+            type: string
+        displayOrder:
+          type: integer
+
+    ContactMessage:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - subject
+        - message
+        - createdAt
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        subject:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+
+    ContactMessageInput:
+      type: object
+      required:
+        - name
+        - email
+        - subject
+        - message
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          minLength: 3
+        subject:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
