@@ -27,11 +27,10 @@ import {
   Mouse,
   Send,
   MessageSquare,
-  GraduationCap,
 } from "lucide-react";
 import { SiWordpress, SiPhp, SiLaravel, SiGithub } from "react-icons/si";
 import { Markets } from "../Markets";
-import { categories, Modal, Status } from "../Shared";
+import { categories, Status } from "../Shared";
 const img = import.meta.env.BASE_URL + "images/",
   profile = img + "profile.jpg",
   external = { target: "_blank", rel: "noopener noreferrer" };
@@ -55,23 +54,6 @@ const skills = [
   [
     "Hosting & Infrastructure",
     "VPS Management, DigitalOcean, AWS Lightsail, Website Migration, DNS Management, SSL Configuration, SMTP Configuration, Website Security",
-  ],
-] as const;
-const certs = [
-  [
-    "Egypt FWD – Web Development Challenger Track",
-    "cert-egypt-fwd.jpg",
-    "Certificate of Completion · Issued March 2022 · Sponsored by the Ministry of Communications and Information Technology, Egypt · Powered by ITIDA and Udacity",
-  ],
-  [
-    "PHP Laravel Training",
-    "cert-php-laravel.png",
-    "Completed online training in PHP Laravel.",
-  ],
-  [
-    "Laravel – Certificate of Completion",
-    "cert-laravel-teracourses.jpg",
-    "Course: Laravel · Presented June 15, 2022 · TeraCourses · Certificate ID: C-622144",
   ],
 ] as const;
 function Section({ id, children }: { id: string; children: ReactNode }) {
@@ -293,12 +275,11 @@ const links = [
   "Skills",
   "Experience",
   "Projects",
-  "Certifications",
+  "International",
 ];
 export default function Home() {
   const [menu, setMenu] = useState(false),
     [active, A] = useState("Home"),
-    [cert, S] = useState<(typeof certs)[number] | null>(null),
     q = useListExperiences();
   useEffect(() => {
     function update() {
@@ -306,7 +287,7 @@ export default function Home() {
         links
           .filter(
             (n) =>
-              (document.getElementById(n.toLowerCase())?.getBoundingClientRect()
+              (document.getElementById(n === "Home" ? "home" : n.toLowerCase())?.getBoundingClientRect()
                 .top ?? 999) < 200,
           )
           .pop() || "Home",
@@ -357,7 +338,7 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
           >
-            <span className="available">Available for work</span>
+              <span className="available">International client experience</span>
             <h1>
               <span className="hello">Hi, I'm </span>Ahmed Gamal
               <br />
@@ -434,7 +415,6 @@ export default function Home() {
                 development practices.
               </p>
             </div>
-            <img className="about" src={profile} alt="Ahmed Gamal Mohamed" />
           </div>
         </Section>
         <Section id="skills">
@@ -480,28 +460,6 @@ export default function Home() {
         </Section>
         <Section id="international">
           <Markets />
-        </Section>
-        <Section id="certifications">
-          <h2>Certifications &amp; Education</h2>
-          <div className="cards gallery">
-            {certs.map((c) => (
-              <button key={c[1]} className="panel" onClick={() => S(c)}>
-                <img loading="lazy" src={img + c[1]} alt={c[0]} />
-                {c[0]} <ArrowUpRight style={{ display: "inline" }} />
-              </button>
-            ))}
-            <article className="panel">
-              <GraduationCap />
-              <h3>Additional Education</h3>Udacity – Web Development Certificate
-            </article>
-          </div>
-          {cert && (
-            <Modal light close={() => S(null)}>
-              <img src={img + cert[1]} alt={cert[0]} />
-              <h3>{cert[0]}</h3>
-              <p>{cert[2]}</p>
-            </Modal>
-          )}
         </Section>
         <Section id="contact">
           <Contact />
